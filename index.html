@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
+  <meta property="og:title" content="Cüzdanım — Binance Tarzı Cüzdan" />
+  <meta property="og:description" content="iPhone, Android ve WhatsApp uyumlu cüzdan simülasyonu." />
+  <meta property="og:type" content="website" />
+  <title>Cüzdanım — Kişisel Kripto Cüzdan</title>
+  <style>
+    :root {
+      --bg: #0b0e11; --panel: #12161c; --card: #181d26; --border: #262e3d;
+      --text: #eaecef; --muted: #848e9c; --accent: #f0b90b; --accent-text: #0b0e11;
+      --green: #0ecb81; --red: #f6465d; --purple: #7c3aed;
+      --warn-bg: rgba(240, 185, 11, 0.12); --warn-border: rgba(240, 185, 11, 0.35); --warn-text: #f0b90b;
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .wrap {
+      width: 100%; min-height: 100dvh; display: flex; justify-content: center; align-items: flex-start;
+      padding: max(12px, env(safe-area-inset-top)) 12px calc(110px + env(safe-area-inset-bottom));
+    }
+    .phone {
+      width: 100%; max-width: 430px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .inapp-banner {
+      display: none; flex-direction: column; gap: 8px;
+      background: rgba(240, 185, 11, 0.12); border: 1px solid rgba(240, 185, 11, 0.4);
+      border-radius: 12px; padding: 10px 11px; font-size: 12px; color: #fde68a;
+    }
+    .inapp-banner.show { display: flex; }
+    .inapp-actions { display: flex; gap: 8px; }
+    .inapp-btn {
+      flex: 1; border: 0; border-radius: 9px; padding: 8px 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; background: var(--accent); color: var(--accent-text);
+    }
+    .inapp-btn.alt { background: #222936; color: var(--text); }
+    .notice {
+      font-size: 12px; line-height: 1.4; color: var(--warn-text);
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      border-radius: 12px; padding: 9px 11px;
+    }
+    .err-box {
+      display: none; font-size: 12px; color: #fecaca; background: rgba(246, 70, 93, 0.16);
+      border: 1px solid rgba(246, 70, 93, 0.45); border-radius: 12px; padding: 10px; overflow-wrap: anywhere;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+    h2 { margin: 0; font-size: 15px; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .pill {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .bn-hero {
+      background: linear-gradient(160deg, #1e2430 0%, #141820 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    }
+    .bn-brand { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bn-logo { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: var(--accent); }
+    .bn-balance { font-size: 26px; font-weight: 800; margin-top: 8px; }
+    .bn-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px; }
+    .q-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 11px; padding: 9px 4px; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .q-btn span:first-child { font-size: 15px; color: var(--accent); }
+    .bn-tickers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+    .tk-box {
+      background: var(--bg); border: 1px solid #222936; border-radius: 10px; padding: 8px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .tk-sym { font-size: 12px; font-weight: 700; }
+    .tk-px { font-size: 11px; color: var(--muted); }
+    .tk-up { font-size: 11px; font-weight: 700; color: var(--green); }
+    .tk-dn { font-size: 11px; font-weight: 700; color: var(--red); }
+    .mkt-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 8px; }
+    .mkt-chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .mkt-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .mkt-scroll { max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; padding-right: 2px; }
+    .mkt-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid #222936; font-size: 12.5px; cursor: pointer;
+    }
+    .mkt-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .chg-pill {
+      min-width: 66px; text-align: center; border-radius: 7px; padding: 5px 7px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .chg-up { background: rgba(14, 203, 129, 0.18); color: var(--green); }
+    .chg-dn { background: rgba(246, 70, 93, 0.18); color: var(--red); }
+    .chg-flat { background: rgba(132, 142, 156, 0.22); color: var(--text); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .tab {
+      min-height: 42px; border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; min-height: 45px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px;
+      margin-bottom: 10px; appearance: none; -webkit-appearance: none;
+    }
+    .btn {
+      width: 100%; min-height: 46px; border: 0; border-radius: 11px;
+      background: var(--accent); color: var(--accent-text); font-size: 14.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn.purple { background: var(--purple); color: #fff; }
+    .btn.danger { background: rgba(246, 70, 93, 0.16); border: 1px solid rgba(246, 70, 93, 0.45); color: #fda4af; margin-top: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-top: 10px; }
+    .addr {
+      font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; color: #fde68a;
+      background: var(--bg); border-radius: 9px; padding: 9px; margin-top: 8px;
+    }
+    .fw-panel {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-top: 10px;
+    }
+    .tier-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .tier-gain { color: var(--green); font-weight: 700; font-size: 13px; }
+    .lock-btn {
+      margin-top: 6px; width: 100%; border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lock-btn.unlocked { background: var(--green); border-color: var(--green); color: #0b0e11; }
+    .coin-list { max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .asset-row, .tx-row, .set-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #222936; font-size: 13px;
+    }
+    .asset-row.pickable { cursor: pointer; }
+    .asset-row:last-child, .tx-row:last-child, .set-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .msg { font-size: 13px; color: var(--red); min-height: 18px; margin-bottom: 6px; }
+    .ok { color: var(--green); }
+    .hidden { display: none !important; }
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translateX(-50%); width: calc(100% - 24px); max-width: 430px;
+      background: rgba(18, 22, 28, 0.96); border: 1px solid var(--border);
+      border-radius: 16px; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 3px; backdrop-filter: blur(10px); z-index: 20;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted); border-radius: 11px;
+      padding: 9px 2px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--card); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <main class="phone">
+      <div class="err-box" id="errBox"></div>
+
+      <div class="inapp-banner" id="inAppBanner">
+        <span>WhatsApp / uygulama içi tarayıcıdasın. Kayıtların kalması için normal tarayıcıda açabilirsin.</span>
+        <div class="inapp-actions">
+          <button type="button" class="inapp-btn" id="openExtBtn">Tarayıcıda Aç</button>
+          <button type="button" class="inapp-btn alt" id="copyPageUrlBtn">Linki Kopyala</button>
+        </div>
+      </div>
+
+      <!-- GİRİŞ / KAYIT -->
+      <section id="screenAuth">
+        <h1>Hesap Oluştur / Giriş</h1>
+        <p class="sub">Giriş hediyesi: $5.00 USD • 50 BTC Hisse</p>
+        <div class="card">
+          <div class="tabs" style="margin-top:0;">
+            <button type="button" class="tab active" id="tabRegister">Kayıt Ol</button>
+            <button type="button" class="tab" id="tabLogin">Giriş</button>
+          </div>
+          <div id="authForm">
+            <div id="nameFields">
+              <label for="authFirstName">İsim</label>
+              <input id="authFirstName" type="text" autocomplete="given-name" placeholder="Örn: Emre" />
+              <label for="authLastName">Soyisim</label>
+              <input id="authLastName" type="text" autocomplete="family-name" placeholder="Örn: Kaya" />
+            </div>
+            <label for="authEmail">E-posta</label>
+            <input id="authEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="ornek@mail.com" />
+            <label for="authPass">Şifre</label>
+            <input id="authPass" type="password" autocomplete="new-password" placeholder="En az 4 karakter" />
+            <div class="msg" id="authMsg" role="alert"></div>
+            <button type="button" class="btn" id="authNextBtn">Next (Kayıt)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. AL / SAT / DÖNÜŞTÜR -->
+      <section id="screenTrade" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1>Al / Sat / ⇄</h1>
+            <p class="sub" id="tradeWalletSummary">Bakiye: $5.00 • 50.00 BTC</p>
+          </div>
+          <button type="button" class="pill" data-go="screenWallet">Cüzdan</button>
+        </div>
+
+        <div class="card">
+          <div class="topbar">
+            <h2>Markets · Spot / New (20)</h2>
+            <span class="sub">Dokun ve seç</span>
+          </div>
+          <div class="mkt-pills">
+            <span class="mkt-chip active">Spot</span>
+            <span class="mkt-chip">New</span>
+            <span class="mkt-chip">Stocks</span>
+            <span class="mkt-chip">Crypto</span>
+          </div>
+          <div class="mkt-scroll" id="tradeMarketsBox">
+            <div class="mkt-row" data-pick="BTC"><div><strong>xOXY / USDT</strong><div class="sub">Occidental • 12/22/2026</div></div><div style="text-align:right;"><strong>53.159</strong><div class="sub">$53.1186</div></div><span class="chg-pill chg-up">+0.83%</span></div>
+            <div class="mkt-row" data-pick="ETH"><div><strong>xMELI / USDT</strong><div class="sub">MercadoLi... • 12/22/2026</div></div><div style="text-align:right;"><strong>1,524.4</strong><div class="sub">$1,523.24</div></div><span class="chg-pill chg-dn">-0.50%</span></div>
+            <div class="mkt-row" data-pick="BNB"><div><strong>xJD / USDT</strong><div class="sub">JD.com • 12/22/2026</div></div><div style="text-align:right;"><strong>26.875</strong><div class="sub">$26.8546</div></div><span class="chg-pill chg-dn">-0.65%</span></div>
+            <div class="mkt-row" data-pick="SOL"><div><strong>xTENCENT / USDT</strong><div class="sub">Tencent • 12/22/2026</div></div><div style="text-align:right;"><strong>45.820</strong><div class="sub">$45.7852</div></div><span class="chg-pill chg-dn">-0.26%</span></div>
+            <div class="mkt-row" data-pick="TRX"><div><strong>xILMN / USDT</strong><div class="sub">Illumina • 12/18/2026</div></div><div style="text-align:right;"><strong>232.90</strong><div class="sub">$232.72</div></div><span class="chg-pill chg-flat">0.00%</span></div>
+            <div class="mkt-row" data-pick="XRP"><div><strong>xDJT / USDT</strong><div class="sub">Trump Medi... • 12/18/2026</div></div><div style="text-align:right;"><strong>2.0949</strong><div class="sub">$2.0933</div></div><span class="chg-pill chg-up">+0.96%</span></div>
+            <div class="mkt-row" data-pick="ADA"><div><strong>xDIS / USDT</strong><div class="sub">Disney • 12/18/2026</div></div><div style="text-align:right;"><strong>135.65</strong><div class="sub">$135.55</div></div><span class="chg-pill chg-dn">-0.01%</span></div>
+            <div class="mkt-row" data-pick="DOGE"><div><strong>xMEITUAN / USDT</strong><div class="sub">Meituan • 12/18/2026</div></div><div style="text-align:right;"><strong>9.1203</strong><div class="sub">$9.1100</div></div><span class="chg-pill chg-up">+0.11%</span></div>
+            <div class="mkt-row" data-pick="AVAX"><div><strong>xAAPL / USDT</strong><div class="sub">Apple • 12/18/2026</div></div><div style="text-align:right;"><strong>248.10</strong><div class="sub">$247.92</div></div><span class="chg-pill chg-up">+0.42%</span></div>
+            <div class="mkt-row" data-pick="DOT"><div><strong>xMSFT / USDT</strong><div class="sub">Microsoft • 12/18/2026</div></div><div style="text-align:right;"><strong>436.25</strong><div class="sub">$435.88</div></div><span class="chg-pill chg-up">+0.31%</span></div>
+            <div class="mkt-row" data-pick="LINK"><div><strong>xNVDA / USDT</strong><div class="sub">NVIDIA • 12/18/2026</div></div><div style="text-align:right;"><strong>141.80</strong><div class="sub">$141.65</div></div><span class="chg-pill chg-up">+1.24%</span></div>
+            <div class="mkt-row" data-pick="MATIC"><div><strong>xTSLA / USDT</strong><div class="sub">Tesla • 12/18/2026</div></div><div style="text-align:right;"><strong>389.50</strong><div class="sub">$389.10</div></div><span class="chg-pill chg-dn">-0.78%</span></div>
+            <div class="mkt-row" data-pick="LTC"><div><strong>xAMZN / USDT</strong><div class="sub">Amazon • 12/18/2026</div></div><div style="text-align:right;"><strong>214.30</strong><div class="sub">$214.05</div></div><span class="chg-pill chg-up">+0.55%</span></div>
+            <div class="mkt-row" data-pick="ATOM"><div><strong>xMETA / USDT</strong><div class="sub">Meta • 12/18/2026</div></div><div style="text-align:right;"><strong>598.40</strong><div class="sub">$597.90</div></div><span class="chg-pill chg-up">+0.68%</span></div>
+            <div class="mkt-row" data-pick="UNI"><div><strong>xGOOGL / USDT</strong><div class="sub">Alphabet • 12/18/2026</div></div><div style="text-align:right;"><strong>188.70</strong><div class="sub">$188.50</div></div><span class="chg-pill chg-dn">-0.19%</span></div>
+            <div class="mkt-row" data-pick="XLM"><div><strong>xBABA / USDT</strong><div class="sub">Alibaba • 12/18/2026</div></div><div style="text-align:right;"><strong>86.45</strong><div class="sub">$86.32</div></div><span class="chg-pill chg-dn">-0.44%</span></div>
+            <div class="mkt-row" data-pick="NEAR"><div><strong>xNFLX / USDT</strong><div class="sub">Netflix • 12/18/2026</div></div><div style="text-align:right;"><strong>882.10</strong><div class="sub">$881.40</div></div><span class="chg-pill chg-up">+0.37%</span></div>
+            <div class="mkt-row" data-pick="APT"><div><strong>xAMD / USDT</strong><div class="sub">AMD • 12/18/2026</div></div><div style="text-align:right;"><strong>134.90</strong><div class="sub">$134.71</div></div><span class="chg-pill chg-dn">-0.92%</span></div>
+            <div class="mkt-row" data-pick="ARB"><div><strong>xCOIN / USDT</strong><div class="sub">Coinbase • 12/18/2026</div></div><div style="text-align:right;"><strong>271.20</strong><div class="sub">$270.85</div></div><span class="chg-pill chg-up">+1.56%</span></div>
+            <div class="mkt-row" data-pick="SHIB"><div><strong>xPYPL / USDT</strong><div class="sub">PayPal • 12/18/2026</div></div><div style="text-align:right;"><strong>84.60</strong><div class="sub">$84.48</div></div><span class="chg-pill chg-up">+0.22%</span></div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="modeBuy">Al</button>
+          <button type="button" class="tab" id="modeSell">Sat</button>
+        </div>
+        <div class="card">
+          <label for="tradeCoin">Coin</label>
+          <select id="tradeCoin"></select>
+          <label for="tradeUsdtAmt">Tutar (USD)</label>
+          <input id="tradeUsdtAmt" type="number" inputmode="decimal" min="1" step="any" value="5" />
+          <div class="msg" id="tradeMsg" role="alert"></div>
+          <button type="button" class="btn" id="tradeExecBtn">⇄ İşlemi Onayla</button>
+        </div>
+        <div class="card">
+          <h2>⇄ Dönüştür</h2>
+          <label for="swapFrom">Kaynak</label><select id="swapFrom"></select>
+          <label for="swapTo">Hedef</label><select id="swapTo"></select>
+          <label for="swapAmt">Miktar</label>
+          <input id="swapAmt" type="number" inputmode="decimal" min="0.0001" step="any" value="1" />
+          <div class="msg" id="swapMsg" role="alert"></div>
+          <button type="button" class="btn secondary" id="swapExecBtn">⇄ Dönüştür</button>
+        </div>
+        <div class="card">
+          <div class="topbar"><h2>Cüzdandaki 40 Coin</h2><span class="sub">Seçmek için dokun</span></div>
+          <input id="tradeCoinSearch" type="search" placeholder="Coin ara (BTC, SHIB, BNB, SOL...)" style="margin-top:8px;margin-bottom:8px;" />
+          <div class="coin-list" id="tradeAssetListBox"></div>
+        </div>
+      </section>
+
+      <!-- 2. ETKİNLİK / KAMPANYALAR -->
+      <section id="screenCampaigns" class="hidden">
+        <h1>Etkinlik / Kampanyalar</h1>
+        <div class="notice">
+          Önemli: İlk yatırım (min. $50) yapmadan kampanyalara katılımınız, ödül alımınız ve çekim işlemleriniz aktif olmayacaktır.
+        </div>
+
+        <div class="card">
+          <div class="topbar"><h2>1. Kampanya · İlk Yatırıma Özel</h2><span class="sub">Bonus</span></div>
+          <div class="grid2">
+            <div class="tier-box"><span class="sub">İlk Yatırım</span><strong>$50 Yatır</strong><span class="tier-gain">+$25 Kazan</span><button type="button" class="lock-btn" data-req="50" data-bonus="25">Kilitli</button></div>
+            <div class="tier-box"><span class="sub">İlk Yatırım</span><strong>$100 Yatır</strong><span class="tier-gain">+$50 Kazan</span><button type="button" class="lock-btn" data-req="100" data-bonus="50">Kilitli</button></div>
+            <div class="tier-box"><span class="sub">İlk Yatırım</span><strong>$500 Yatır</strong><span class="tier-gain">+$300 Kazan</span><button type="button" class="lock-btn" data-req="500" data-bonus="300">Kilitli</button></div>
+            <div class="tier-box"><span class="sub">İlk Yatırım</span><strong>$1000 Yatır</strong><span class="tier-gain">+$550 Kazan</span><button type="button" class="lock-btn" data-req="1000" data-bonus="550">Kilitli</button></div>
+          </div>
+          <div class="msg" id="campMsg" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="topbar"><h2>2. Kampanya · Arkadaş Davet Programı</h2><span class="sub" id="inviteCount">0 Davet</span></div>
+          <div class="addr">Davet Kodu: DAVET8492<br />https://cuzdanim.app/davet?kod=DAVET8492</div>
+          <div class="grid3">
+            <div class="tier-box"><span class="sub">5 Davet</span><strong>5 Kişi</strong><span class="tier-gain">+$5 Kazan</span><button type="button" class="lock-btn inv-btn" data-inv="5" data-bonus="5">Kilitli</button></div>
+            <div class="tier-box"><span class="sub">15 Davet</span><strong>15 Kişi</strong><span class="tier-gain">+$15 Kazan</span><button type="button" class="lock-btn inv-btn" data-inv="15" data-bonus="15">Kilitli</button></div>
+            <div class="tier-box"><span class="sub">20 Davet</span><strong>20 Kişi</strong><span class="tier-gain">+$20 Kazan</span><button type="button" class="lock-btn inv-btn" data-inv="20" data-bonus="20">Kilitli</button></div>
+          </div>
+          <div class="grid2">
+            <button type="button" class="btn secondary" id="copyInviteBtn" style="margin-top:0;">Linki Kopyala</button>
+            <button type="button" class="btn purple" id="testInviteBtn">+1 Test Davet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CÜZDAN -->
+      <section id="screenWallet" class="hidden">
+        <div class="bn-hero">
+          <div class="bn-brand">
+            <span class="bn-logo">BINANCE • CÜZDANIM</span>
+            <button type="button" class="pill" id="quickLogout">Çıkış</button>
+          </div>
+          <div class="sub" id="walletName" style="margin-top:4px;"></div>
+          <div class="bn-balance"><span id="usdBalance">$5.00</span> <span class="sub" style="display:inline;font-weight:600;">Giriş Hediyesi • 50 BTC Hisse</span></div>
+
+          <div class="bn-quick">
+            <button type="button" class="q-btn" data-go="screenTrade"><span>⇄</span><span>Al / Sat</span></button>
+            <button type="button" class="q-btn" data-go="screenCampaigns"><span>🎁</span><span>Etkinlik</span></button>
+            <button type="button" class="q-btn" data-go="screenHistory"><span>📄</span><span>İşlemler</span></button>
+            <button type="button" class="q-btn" data-go="screenAccounts"><span>⚙</span><span>Ayarlar</span></button>
+          </div>
+
+          <div class="bn-tickers">
+            <div class="tk-box"><span class="tk-sym">BTC</span><span class="tk-px">$94,000</span><span class="tk-up">+2.14%</span></div>
+            <div class="tk-box"><span class="tk-sym">SHIB</span><span class="tk-px">$0.000024</span><span class="tk-up">+4.20%</span></div>
+            <div class="tk-box"><span class="tk-sym">BNB</span><span class="tk-px">$620.00</span><span class="tk-dn">-0.65%</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="addr">TRC-20: TNEPRHDPNE3Kx5JhLYBQmAg4xC9xPEWcG2</div>
+          <button type="button" class="btn secondary" id="copyAddrBtn" style="margin-top:8px;">Adresi Kopyala</button>
+          <div class="sub" id="walletEmail" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Para Yatır / Çek</h2>
+          <div class="grid2">
+            <button type="button" class="btn" id="depositBtn">Para Yatır</button>
+            <button type="button" class="btn secondary" id="withdrawBtn" style="margin-top:0;">Para Çek</button>
+          </div>
+          <div class="msg" id="fwMsg" role="alert" style="margin-top:8px;"></div>
+
+          <!-- PARA YATIRMA EKRANI -->
+          <div id="depositPanel" class="fw-panel hidden">
+            <h2>TRC-20 Para Yatırma</h2>
+            <p class="sub">İlk yatırım minimum <strong>$50</strong> olmalıdır. Yalnızca <strong>TRON (TRC-20)</strong> ağı üzerinden aşağıdaki adrese gönderim yapın. Transfer doğrulanmadan bakiyeye rastgele para eklenmez.</p>
+            <div class="addr">TNEPRHDPNE3Kx5JhLYBQmAg4xC9xPEWcG2</div>
+            <button type="button" class="btn secondary" id="depCopyAddrBtn" style="margin-top:8px;">TRC-20 Adresini Kopyala</button>
+            <label for="depAmount" style="margin-top:10px;">Gönderdiğiniz Tutar (USD / USDT — Min. $50)</label>
+            <input id="depAmount" type="number" inputmode="decimal" min="50" step="any" placeholder="Örn: 50" />
+            <label for="depTxid">Transfer İşlem Kodu (TXID) — İsteğe bağlı</label>
+            <input id="depTxid" type="text" placeholder="Örn: a1b2c3..." />
+            <button type="button" class="btn" id="depConfirmBtn">Transferi Onayla (Gönderdim)</button>
+            <button type="button" class="btn secondary" id="depCloseBtn" style="margin-top:8px;">Kapat</button>
+          </div>
+
+          <!-- PARA ÇEKME EKRANI -->
+          <div id="withdrawPanel" class="fw-panel hidden">
+            <h2>Para Çekme</h2>
+            <div id="wdStep1">
+              <label for="wdAmount">Çekeceğiniz Miktarı Yazın (USD)</label>
+              <input id="wdAmount" type="number" inputmode="decimal" min="1" step="any" placeholder="Örn: 10" />
+              <button type="button" class="btn" id="wdNextBtn">Devam Et</button>
+            </div>
+            <div id="wdStep2" class="hidden">
+              <p class="sub" id="wdSummary" style="margin-bottom:8px;color:var(--accent);font-weight:700;"></p>
+              <label for="wdAddress">Alıcı TRC-20 Cüzdan Adresini Girin</label>
+              <input id="wdAddress" type="text" placeholder="T... ile başlayan TRC-20 adresi" />
+              <div class="grid2" style="margin-top:0;">
+                <button type="button" class="btn secondary" id="wdBackBtn">Geri</button>
+                <button type="button" class="btn" id="wdSubmitBtn">Çekim Talebi Oluştur</button>
+              </div>
+            </div>
+            <button type="button" class="btn secondary" id="wdCloseBtn" style="margin-top:8px;">Kapat</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="topbar"><h2>40 Coin</h2><span class="sub" id="totalDepositInfo">Yatırım: $0</span></div>
+          <input id="coinSearch" type="search" placeholder="Coin ara (BTC, SHIB, BNB, SOL...)" style="margin-top:8px;margin-bottom:8px;" />
+          <div class="coin-list" id="assetListBox"></div>
+        </div>
+      </section>
+
+      <!-- 4. İŞLEMLER -->
+      <section id="screenHistory" class="hidden">
+        <h1>İşlemler</h1>
+        <p class="sub">Yatırım, çekim ve al/sat kayıtları</p>
+        <div class="card" id="txListBox"></div>
+      </section>
+
+      <!-- 5. AYARLAR -->
+      <section id="screenAccounts" class="hidden">
+        <h1>Ayarlar</h1>
+        <p class="sub">Cüzdan tercihleri ve kayıtlı hesaplar</p>
+        <div class="card">
+          <div class="set-row"><div><strong>Birim Görünümü</strong><div class="sub">Bakiye etiketi seçimi</div></div><button type="button" class="pill" id="toggleUnitBtn">USD</button></div>
+          <div class="set-row"><div><strong>Güvenlik Uyarısı</strong><div class="sub">Yerel simülasyon modunu göster</div></div><button type="button" class="pill" id="toggleNoticeBtn">Açık</button></div>
+          <div class="set-row"><div><strong>TRC-20 Adresi</strong><div class="sub">TNEPRHDPNE3Kx5JhLYBQmAg4xC9xPEWcG2</div></div><button type="button" class="pill" id="settingsCopyAddrBtn">Kopyala</button></div>
+        </div>
+        <div class="card"><h2>Kayıtlı Hesaplar</h2><div id="accountListBox"></div></div>
+        <div class="card">
+          <button type="button" class="btn secondary" id="quickLogoutSettings">Çıkış Yap</button>
+          <button type="button" class="btn danger" id="resetAllBtn">Yerel Verileri Sıfırla</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button type="button" class="nav-btn" data-target="screenTrade">Al/Sat</button>
+    <button type="button" class="nav-btn" data-target="screenCampaigns">Etkinlik</button>
+    <button type="button" class="nav-btn active" data-target="screenWallet">Cüzdan</button>
+    <button type="button" class="nav-btn" data-target="screenHistory">İşlemler</button>
+    <button type="button" class="nav-btn" data-target="screenAccounts">Ayarlar</button>
+  </nav>
+
+  <script>
+    (function () {
+      const errBox = document.getElementById("errBox");
+      window.addEventListener("error", function (e) {
+        if (errBox) { errBox.style.display = "block"; errBox.textContent = "Hata: " + (e.message || "Bilinmeyen hata"); }
+      });
+
+      const DB_KEY = "cuzdanim_fixed_db_v1";
+      const CUR_KEY = "cuzdanim_fixed_cur_v1";
+      const PREF_KEY = "cuzdanim_prefs_v1";
+      const ADDR = "TNEPRHDPNE3Kx5JhLYBQmAg4xC9xPEWcG2";
+      const INVITE_CODE = "DAVET8492";
+      const INVITE_URL = "https://cuzdanim.app/davet?kod=DAVET8492";
+      const MIN_FIRST_DEPOSIT = 50;
+      const INVITE_REWARD_USD = 1;
+      const COINS = [
+        ["USD","Dolar",1],["BTC","Bitcoin",94000],["SHIB","Shiba Inu",0.000024],["ETH","Ethereum",3350],["BNB","BNB",620],["SOL","Solana",195],
+        ["TRX","Tron",0.24],["XRP","Ripple",2.15],["ADA","Cardano",0.92],["DOGE","Dogecoin",0.34],["AVAX","Avalanche",38],
+        ["DOT","Polkadot",7.4],["LINK","Chainlink",21.5],["MATIC","Polygon",0.68],["LTC","Litecoin",105],["ATOM","Cosmos",8.8],
+        ["UNI","Uniswap",13.2],["XLM","Stellar",0.41],["NEAR","Near",5.9],["APT","Aptos",10.4],["ARB","Arbitrum",1.12],
+        ["OP","Optimism",2.18],["SUI","Sui",4.15],["FIL","Filecoin",5.6],["VET","VeChain",0.045],["ALGO","Algorand",0.38],
+        ["ICP","Internet Computer",11.3],["AAVE","Aave",295],["GRT","The Graph",0.27],["SAND","Sandbox",0.58],["MANA","Decentraland",0.52],
+        ["AXS","Axie Infinity",7.9],["EGLD","MultiversX",36],["THETA","Theta",2.1],["EOS","EOS",0.95],["FLOW","Flow",0.84],
+        ["XTZ","Tezos",1.28],["CHZ","Chiliz",0.11],["ENJ","Enjin",0.29],["KAVA","Kava",0.55]
+      ];
+      const mem = {};
+      let authMode = "register", tradeSide = "buy", searchTerm = "", tradeSearchTerm = "", pendingWdAmt = 0;
+
+      const store = {
+        get: function (k) { try { if (window.localStorage) { const v = window.localStorage.getItem(k); if (v !== null) return v; } } catch (_) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+        set: function (k, v) { const s = String(v); mem[k] = s; try { if (window.localStorage) window.localStorage.setItem(k, s); } catch (_) {} },
+        remove: function (k) { delete mem[k]; try { if (window.localStorage) window.localStorage.removeItem(k); } catch (_) {} }
+      };
+
+      function safeNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+      function loadPrefs() { try { const p = JSON.parse(store.get(PREF_KEY) || "{}"); return { unit: p.unit === "USDT" ? "USDT" : "USD", showNotice: p.showNotice !== false }; } catch (_) { return { unit: "USD", showNotice: true }; } }
+      function savePrefs(p) { store.set(PREF_KEY, JSON.stringify(p)); }
+      function defaultBalances() { const b = {}; COINS.forEach(function (item) { b[item[0]] = item[0] === "USD" ? 5 : (item[0] === "BTC" ? 50 : 0); }); return b; }
+
+      function normalizeAcc(acc) {
+        const out = acc && typeof acc === "object" ? acc : {};
+        out.fullName = typeof out.fullName === "string" && out.fullName.trim() ? out.fullName.trim() : "Cüzdanım";
+        out.pw = typeof out.pw === "string" ? out.pw : "";
+        out.balances = Object.assign(defaultBalances(), out.balances && typeof out.balances === "object" ? out.balances : {});
+        COINS.forEach(function (c) { out.balances[c[0]] = safeNum(out.balances[c[0]]); });
+        out.totalDeposited = safeNum(out.totalDeposited);
+        out.claimedTiers = Array.isArray(out.claimedTiers) ? out.claimedTiers.map(Number).filter(Number.isFinite) : [];
+        out.claimedInvites = Array.isArray(out.claimedInvites) ? out.claimedInvites.map(Number).filter(Number.isFinite) : [];
+        out.invites = Math.max(0, Math.floor(safeNum(out.invites)));
+        out.logs = Array.isArray(out.logs) ? out.logs : [];
+        return out;
+      }
+
+      async function copyText(text, btn, label) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+          else { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); }
+          if (btn) { btn.textContent = "Kopyalandı"; setTimeout(function () { btn.textContent = label; }, 1300); }
+        } catch (_) {}
+      }
+
+      const ua = navigator.userAgent || "";
+      if (/WhatsApp|FBAN|FBAV|Instagram|Line|Telegram/i.test(ua)) {
+        document.getElementById("inAppBanner").classList.add("show");
+        const isAndroid = /Android/i.test(ua);
+        document.getElementById("openExtBtn").addEventListener("click", function () {
+          const url = location.href;
+          if (isAndroid && /^https?:\/\//i.test(url)) location.href = "intent://" + url.replace(/^https?:\/\//i, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+          else copyText(url, document.getElementById("openExtBtn"), "Tarayıcıda Aç");
+        });
+        document.getElementById("copyPageUrlBtn").addEventListener("click", function () { copyText(location.href, document.getElementById("copyPageUrlBtn"), "Linki Kopyala"); });
+      }
+
+      if (window.visualViewport) {
+        const wrap = document.getElementById("wrap"), nav = document.getElementById("bottomNav");
+        const sync = function () { const vv = window.visualViewport; const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); wrap.style.paddingBottom = (110 + kb) + "px"; if (nav) nav.style.display = kb > 120 ? "none" : ""; };
+        window.visualViewport.addEventListener("resize", sync, { passive: true });
+        window.visualViewport.addEventListener("scroll", sync, { passive: true });
+      }
+
+      const opts = COINS.map(function (c) { return '<option value="' + c[0] + '">' + c[0] + ' — ' + c[1] + '</option>'; }).join("");
+      document.getElementById("tradeCoin").innerHTML = COINS.filter(function (c) { return c[0] !== "USD"; }).map(function (c) { return '<option value="' + c[0] + '">' + c[0] + ' — ' + c[1] + '</option>'; }).join("");
+      document.getElementById("swapFrom").innerHTML = opts;
+      document.getElementById("swapTo").innerHTML = opts;
+      document.getElementById("swapTo").value = "BTC";
+
+      const screens = ["screenAuth", "screenTrade", "screenCampaigns", "screenWallet", "screenHistory", "screenAccounts"];
+      const bottomNav = document.getElementById("bottomNav");
+      function loadDB() { try { const raw = store.get(DB_KEY); const obj = raw ? JSON.parse(raw) : {}; return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {}; } catch (_) { return {}; } }
+      function saveDB(db) { store.set(DB_KEY, JSON.stringify(db)); }
+      function curEmail() { const v = store.get(CUR_KEY); return v ? String(v).trim().toLowerCase() : ""; }
+      function nowStr() { try { return new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }); } catch (_) { return ""; } }
+      function priceOf(s) { const f = COINS.find(function (x) { return x[0] === s; }); return f ? f[2] : 1; }
+
+      function showScreen(id) {
+        screens.forEach(function (s) { document.getElementById(s).classList.toggle("hidden", s !== id); });
+        bottomNav.classList.toggle("hidden", id === "screenAuth");
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.target === id); });
+        window.scrollTo(0, 0);
+        if (id !== "screenAuth") renderAll();
+      }
+
+      function setAuthMode(next) {
+        authMode = next;
+        document.getElementById("authMsg").textContent = "";
+        document.getElementById("tabRegister").classList.toggle("active", next === "register");
+        document.getElementById("tabLogin").classList.toggle("active", next === "login");
+        document.getElementById("nameFields").classList.toggle("hidden", next !== "register");
+        document.getElementById("authPass").setAttribute("autocomplete", next === "register" ? "new-password" : "current-password");
+        document.getElementById("authNextBtn").textContent = next === "register" ? "Next (Kayıt)" : "Next (Giriş)";
+      }
+
+      function handleAuth() {
+        const msg = document.getElementById("authMsg"); msg.className = "msg"; msg.textContent = "";
+        const fn = document.getElementById("authFirstName").value.trim();
+        const ln = document.getElementById("authLastName").value.trim();
+        const em = document.getElementById("authEmail").value.trim().toLowerCase();
+        const pw = document.getElementById("authPass").value;
+        if (!em || em.indexOf("@") === -1) { msg.textContent = "Geçerli e-posta girin."; return; }
+        if (!pw || pw.length < 4) { msg.textContent = "Şifre en az 4 karakter olmalı."; return; }
+        const db = loadDB();
+        if (authMode === "register") {
+          if (!fn || !ln) { msg.textContent = "İsim ve soyisim girin."; return; }
+          if (Object.prototype.hasOwnProperty.call(db, em)) { msg.textContent = "Bu e-posta zaten kayıtlı. Giriş sekmesine geçin."; return; }
+          db[em] = normalizeAcc({ fullName: fn + " " + ln, pw: pw, balances: defaultBalances(), totalDeposited: 0, claimedTiers: [], claimedInvites: [], invites: 0, logs: [{ title: "Giriş hediyesi (+$5.00 USD) & 50 BTC Hisse", sub: "Başlangıç paketi", time: nowStr() }] });
+          saveDB(db); store.set(CUR_KEY, em); showScreen("screenWallet");
+        } else {
+          if (!Object.prototype.hasOwnProperty.call(db, em) || db[em].pw !== pw) { msg.textContent = "E-posta veya şifre hatalı."; return; }
+          db[em] = normalizeAcc(db[em]); saveDB(db); store.set(CUR_KEY, em); showScreen("screenWallet");
+        }
+      }
+
+      function renderAll() {
+        const em = curEmail(); const db = loadDB();
+        if (!em || !Object.prototype.hasOwnProperty.call(db, em)) { showScreen("screenAuth"); return; }
+        const acc = normalizeAcc(db[em]); db[em] = acc;
+        const prefs = loadPrefs(), dep = acc.totalDeposited, inv = acc.invites;
+
+        document.getElementById("walletName").textContent = acc.fullName;
+        document.getElementById("walletEmail").textContent = em;
+        const balText = prefs.unit === "USDT" ? acc.balances.USD.toFixed(2) + " USDT" : "$" + acc.balances.USD.toFixed(2);
+        document.getElementById("usdBalance").textContent = balText;
+        document.getElementById("tradeWalletSummary").textContent = "Bakiye: " + balText + " • " + acc.balances.BTC.toFixed(2) + " BTC";
+        document.getElementById("totalDepositInfo").textContent = "Yatırım: $" + dep.toFixed(0);
+        document.getElementById("inviteCount").textContent = inv + " Davet";
+        document.getElementById("toggleUnitBtn").textContent = prefs.unit;
+        document.getElementById("toggleNoticeBtn").textContent = prefs.showNotice ? "Açık" : "Kapalı";
+        document.querySelectorAll("#screenCampaigns .notice").forEach(function (el) { el.classList.toggle("hidden", !prefs.showNotice); });
+
+        const q = searchTerm.trim().toLowerCase();
+        document.getElementById("assetListBox").innerHTML = COINS.filter(function (c) { return !q || c[0].toLowerCase().indexOf(q) !== -1 || c[1].toLowerCase().indexOf(q) !== -1; }).map(function (c) {
+          const val = acc.balances[c[0]], dec = c[0] === "SHIB" ? 0 : (c[0] === "ETH" ? 4 : 2);
+          return '<div class="asset-row"><div><strong>' + c[0] + '</strong><div class="sub">' + c[1] + ' • $' + c[2] + '</div></div><strong>' + val.toFixed(dec) + '</strong></div>';
+        }).join("");
+
+        const tq = tradeSearchTerm.trim().toLowerCase();
+        document.getElementById("tradeAssetListBox").innerHTML = COINS.filter(function (c) { return !tq || c[0].toLowerCase().indexOf(tq) !== -1 || c[1].toLowerCase().indexOf(tq) !== -1; }).map(function (c) {
+          const val = acc.balances[c[0]], dec = c[0] === "SHIB" ? 0 : (c[0] === "ETH" ? 4 : 2);
+          return '<div class="asset-row pickable" data-sym="' + c[0] + '"><div><strong>' + c[0] + '</strong><div class="sub">' + c[1] + ' • $' + c[2] + '</div></div><strong>' + val.toFixed(dec) + '</strong></div>';
+        }).join("");
+        document.querySelectorAll("#tradeAssetListBox .pickable").forEach(function (row) {
+          row.addEventListener("click", function () {
+            const sym = row.dataset.sym;
+            if (sym !== "USD") document.getElementById("tradeCoin").value = sym;
+            document.getElementById("swapFrom").value = sym;
+          });
+        });
+
+        document.querySelectorAll(".lock-btn:not(.inv-btn)").forEach(function (btn) {
+          const req = Number(btn.dataset.req), claimed = acc.claimedTiers.indexOf(req) !== -1, unlocked = dep >= req;
+          btn.classList.toggle("unlocked", unlocked && !claimed);
+          btn.textContent = claimed ? "Alındı" : (unlocked ? "+$" + btn.dataset.bonus + " Al" : "Kilitli");
+          btn.onclick = function () {
+            const cMsg = document.getElementById("campMsg");
+            if (!unlocked) { cMsg.className = "msg"; cMsg.textContent = "Önce en az $" + req + " yatırım yapmalısın."; return; }
+            if (claimed) { cMsg.className = "msg"; cMsg.textContent = "Bu kampanya ödülü zaten alındı."; return; }
+            const db2 = loadDB(), a2 = normalizeAcc(db2[em]); a2.claimedTiers.push(req);
+            const bonus = safeNum(btn.dataset.bonus); a2.balances.USD += bonus;
+            a2.logs.unshift({ title: "Kampanya: +$" + bonus + " USD", sub: "$" + req + " İlk Yatırım Bonusu", time: nowStr() });
+            db2[em] = a2; saveDB(db2); cMsg.className = "msg ok"; cMsg.textContent = "+$" + bonus + " USD bakiyene eklendi."; renderAll();
+          };
+        });
+
+        document.querySelectorAll(".inv-btn").forEach(function (btn) {
+          const reqInv = Number(btn.dataset.inv), claimed = acc.claimedInvites.indexOf(reqInv) !== -1, unlocked = inv >= reqInv;
+          btn.classList.toggle("unlocked", unlocked && !claimed);
+          btn.textContent = claimed ? "Alındı" : (unlocked ? "+$" + btn.dataset.bonus + " Al" : "Kilitli");
+          btn.onclick = function () {
+            const cMsg = document.getElementById("campMsg");
+            if (!unlocked) { cMsg.className = "msg"; cMsg.textContent = "Önce " + reqInv + " kişi davet etmelisin."; return; }
+            if (claimed) { cMsg.className = "msg"; cMsg.textContent = "Bu davet ödülü zaten alındı."; return; }
+            const db2 = loadDB(), a2 = normalizeAcc(db2[em]); a2.claimedInvites.push(reqInv);
+            const bonus = safeNum(btn.dataset.bonus); a2.balances.USD += bonus;
+            a2.logs.unshift({ title: "Davet Ödülü: +$" + bonus + " USD", sub: reqInv + " Kişi Davet Kampanyası", time: nowStr() });
+            db2[em] = a2; saveDB(db2); cMsg.className = "msg ok"; cMsg.textContent = "+$" + bonus + " USD davet ödülü eklendi."; renderAll();
+          };
+        });
+
+        document.getElementById("txListBox").innerHTML = acc.logs.length
+          ? acc.logs.map(function (l) { return '<div class="tx-row"><div><strong>' + l.title + '</strong><div class="sub">' + (l.sub || "") + '</div></div><span>' + (l.time || "") + '</span></div>'; }).join("")
+          : '<div class="sub">İşlem yok.</div>';
+
+        document.getElementById("accountListBox").innerHTML = Object.keys(db).map(function (k) {
+          return '<div class="tx-row"><span>' + ((db[k] && db[k].fullName) || k) + (k === em ? " (Aktif)" : "") + '</span><button type="button" class="pill sw" data-em="' + k + '">Geç</button></div>';
+        }).join("");
+        document.querySelectorAll(".sw").forEach(function (b) { b.addEventListener("click", function () { store.set(CUR_KEY, b.dataset.em); showScreen("screenWallet"); }); });
+      }
+
+      document.querySelectorAll(".q-btn, [data-go]").forEach(function (b) { b.addEventListener("click", function () { showScreen(b.dataset.go); }); });
+      document.querySelectorAll("#tradeMarketsBox .mkt-row").forEach(function (row) {
+        row.addEventListener("click", function () {
+          const sym = row.dataset.pick;
+          if (sym && sym !== "USD") document.getElementById("tradeCoin").value = sym;
+          document.getElementById("tradeUsdtAmt").focus();
+        });
+      });
+
+      document.getElementById("tabRegister").addEventListener("click", function () { setAuthMode("register"); });
+      document.getElementById("tabLogin").addEventListener("click", function () { setAuthMode("login"); });
+      document.getElementById("authNextBtn").addEventListener("click", handleAuth);
+      document.getElementById("authPass").addEventListener("keydown", function (e) { if (e.key === "Enter") handleAuth(); });
+      document.getElementById("coinSearch").addEventListener("input", function (e) { searchTerm = e.target.value; renderAll(); });
+      document.getElementById("tradeCoinSearch").addEventListener("input", function (e) { tradeSearchTerm = e.target.value; renderAll(); });
+      document.getElementById("copyAddrBtn").addEventListener("click", function () { copyText(ADDR, document.getElementById("copyAddrBtn"), "Adresi Kopyala"); });
+      document.getElementById("depCopyAddrBtn").addEventListener("click", function () { copyText(ADDR, document.getElementById("depCopyAddrBtn"), "TRC-20 Adresini Kopyala"); });
+      document.getElementById("settingsCopyAddrBtn").addEventListener("click", function () { copyText(ADDR, document.getElementById("settingsCopyAddrBtn"), "Kopyala"); });
+      document.getElementById("copyInviteBtn").addEventListener("click", function () { copyText(INVITE_URL, document.getElementById("copyInviteBtn"), "Linki Kopyala"); });
+
+      document.getElementById("toggleUnitBtn").addEventListener("click", function () { const p = loadPrefs(); p.unit = p.unit === "USD" ? "USDT" : "USD"; savePrefs(p); renderAll(); });
+      document.getElementById("toggleNoticeBtn").addEventListener("click", function () { const p = loadPrefs(); p.showNotice = !p.showNotice; savePrefs(p); renderAll(); });
+
+      document.getElementById("testInviteBtn").addEventListener("click", function () {
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]); acc.invites += 1;
+        acc.balances.USD += INVITE_REWARD_USD;
+        acc.logs.unshift({ title: "Davet kaydı (+1) • +$" + INVITE_REWARD_USD.toFixed(2) + " USD", sub: "Kod: " + INVITE_CODE, time: nowStr() });
+        db[em] = acc; saveDB(db); renderAll();
+      });
+
+      // YENİ PARA YATIR / ÇEK AKIŞI
+      const fwMsg = document.getElementById("fwMsg");
+      const depositPanel = document.getElementById("depositPanel");
+      const withdrawPanel = document.getElementById("withdrawPanel");
+      const wdStep1 = document.getElementById("wdStep1");
+      const wdStep2 = document.getElementById("wdStep2");
+
+      document.getElementById("depositBtn").addEventListener("click", function () {
+        fwMsg.className = "msg"; fwMsg.textContent = "";
+        withdrawPanel.classList.add("hidden");
+        depositPanel.classList.remove("hidden");
+      });
+      document.getElementById("depCloseBtn").addEventListener("click", function () {
+        depositPanel.classList.add("hidden");
+      });
+      document.getElementById("depConfirmBtn").addEventListener("click", function () {
+        fwMsg.className = "msg"; fwMsg.textContent = "";
+        const amt = Number(document.getElementById("depAmount").value);
+        const txid = document.getElementById("depTxid").value.trim();
+        if (!Number.isFinite(amt) || amt < MIN_FIRST_DEPOSIT) {
+          fwMsg.textContent = "İlk yatırım minimum $" + MIN_FIRST_DEPOSIT + " olmalıdır.";
+          return;
+        }
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]);
+        // Rastgele bakiye eklenmez; doğrulama bekleyen kayıt olarak eklenir
+        acc.logs.unshift({
+          title: "Yatırım Bildirimi (Bekliyor): $" + amt.toFixed(2),
+          sub: "TRC-20 • " + (txid ? "TXID: " + txid : "Ağ onayı bekleniyor"),
+          time: nowStr()
+        });
+        db[em] = acc; saveDB(db);
+        document.getElementById("depAmount").value = "";
+        document.getElementById("depTxid").value = "";
+        depositPanel.classList.add("hidden");
+        fwMsg.className = "msg ok";
+        fwMsg.textContent = "Yatırım bildiriminiz kaydedildi. Transfer TRC-20 ağı üzerinden doğrulandığında hesabınıza yansıyacaktır.";
+        renderAll();
+      });
+
+      document.getElementById("withdrawBtn").addEventListener("click", function () {
+        fwMsg.className = "msg"; fwMsg.textContent = "";
+        const em = curEmail(), db = loadDB();
+        if (em && db[em]) {
+          const acc = normalizeAcc(db[em]);
+          if (acc.totalDeposited < MIN_FIRST_DEPOSIT) {
+            fwMsg.textContent = "İlk yatırımı yapmadan (min. $" + MIN_FIRST_DEPOSIT + ") çekim yapamazsınız.";
+            return;
+          }
+        }
+        depositPanel.classList.add("hidden");
+        withdrawPanel.classList.remove("hidden");
+        wdStep1.classList.remove("hidden");
+        wdStep2.classList.add("hidden");
+      });
+      document.getElementById("wdCloseBtn").addEventListener("click", function () {
+        withdrawPanel.classList.add("hidden");
+      });
+      document.getElementById("wdNextBtn").addEventListener("click", function () {
+        fwMsg.className = "msg"; fwMsg.textContent = "";
+        const amt = Number(document.getElementById("wdAmount").value);
+        if (!Number.isFinite(amt) || amt <= 0) {
+          fwMsg.textContent = "Lütfen çekeceğiniz geçerli miktarı yazın.";
+          return;
+        }
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]);
+        if (acc.totalDeposited < MIN_FIRST_DEPOSIT) {
+          fwMsg.textContent = "İlk yatırımı yapmadan (min. $" + MIN_FIRST_DEPOSIT + ") çekim yapamazsınız.";
+          return;
+        }
+        if (acc.balances.USD < amt) {
+          fwMsg.textContent = "Yetersiz USD bakiyesi. Mevcut: $" + acc.balances.USD.toFixed(2);
+          return;
+        }
+        pendingWdAmt = amt;
+        document.getElementById("wdSummary").textContent = "Çekilecek Miktar: $" + amt.toFixed(2) + " USD";
+        wdStep1.classList.add("hidden");
+        wdStep2.classList.remove("hidden");
+      });
+      document.getElementById("wdBackBtn").addEventListener("click", function () {
+        wdStep2.classList.add("hidden");
+        wdStep1.classList.remove("hidden");
+      });
+      document.getElementById("wdSubmitBtn").addEventListener("click", function () {
+        fwMsg.className = "msg"; fwMsg.textContent = "";
+        const toAddr = document.getElementById("wdAddress").value.trim();
+        if (!toAddr || toAddr.length < 10) {
+          fwMsg.textContent = "Lütfen geçerli bir TRC-20 cüzdan adresi girin.";
+          return;
+        }
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]);
+        if (acc.totalDeposited < MIN_FIRST_DEPOSIT) {
+          fwMsg.textContent = "İlk yatırımı yapmadan (min. $" + MIN_FIRST_DEPOSIT + ") çekim yapamazsınız.";
+          return;
+        }
+        if (acc.balances.USD < pendingWdAmt) {
+          fwMsg.textContent = "Yetersiz USD bakiyesi.";
+          return;
+        }
+        acc.balances.USD -= pendingWdAmt;
+        acc.logs.unshift({
+          title: "Para Çekme Talebi (Bekliyor): -$" + pendingWdAmt.toFixed(2),
+          sub: "Alıcı TRC-20: " + toAddr,
+          time: nowStr()
+        });
+        db[em] = acc; saveDB(db);
+        document.getElementById("wdAmount").value = "";
+        document.getElementById("wdAddress").value = "";
+        withdrawPanel.classList.add("hidden");
+        fwMsg.className = "msg ok";
+        fwMsg.textContent = "Çekim talebiniz alındı ve işlem geçmişine eklendi.";
+        renderAll();
+      });
+
+      document.getElementById("modeBuy").addEventListener("click", function () { tradeSide = "buy"; document.getElementById("modeBuy").classList.add("active"); document.getElementById("modeSell").classList.remove("active"); });
+      document.getElementById("modeSell").addEventListener("click", function () { tradeSide = "sell"; document.getElementById("modeSell").classList.add("active"); document.getElementById("modeBuy").classList.remove("active"); });
+
+      document.getElementById("tradeExecBtn").addEventListener("click", function () {
+        const msg = document.getElementById("tradeMsg"); msg.className = "msg"; msg.textContent = "";
+        const coin = document.getElementById("tradeCoin").value, amt = Number(document.getElementById("tradeUsdtAmt").value);
+        if (!Number.isFinite(amt) || amt <= 0) { msg.textContent = "Geçerli tutar girin."; return; }
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]); const px = priceOf(coin), q = amt / px;
+        if (tradeSide === "buy") { if (acc.balances.USD < amt) { msg.textContent = "Yetersiz USD."; return; } acc.balances.USD -= amt; acc.balances[coin] += q; acc.logs.unshift({ title: "Al: +" + q.toFixed(4) + " " + coin, sub: "-$" + amt.toFixed(2), time: nowStr() }); }
+        else { if (acc.balances[coin] < q) { msg.textContent = "Yetersiz " + coin + "."; return; } acc.balances[coin] -= q; acc.balances.USD += amt; acc.logs.unshift({ title: "Sat: -" + q.toFixed(4) + " " + coin, sub: "+$" + amt.toFixed(2), time: nowStr() }); }
+        db[em] = acc; saveDB(db); msg.className = "msg ok"; msg.textContent = "İşlem tamam."; renderAll();
+      });
+
+      document.getElementById("swapExecBtn").addEventListener("click", function () {
+        const msg = document.getElementById("swapMsg"); msg.className = "msg"; msg.textContent = "";
+        const from = document.getElementById("swapFrom").value, to = document.getElementById("swapTo").value, amt = Number(document.getElementById("swapAmt").value);
+        if (from === to || !Number.isFinite(amt) || amt <= 0) { msg.textContent = "Farklı coin ve geçerli miktar girin."; return; }
+        const em = curEmail(), db = loadDB(); if (!em || !db[em]) return;
+        const acc = normalizeAcc(db[em]); if (acc.balances[from] < amt) { msg.textContent = "Yetersiz " + from + "."; return; }
+        const out = (amt * priceOf(from)) / priceOf(to); acc.balances[from] -= amt; acc.balances[to] += out;
+        acc.logs.unshift({ title: "⇄ " + amt + " " + from + " → " + out.toFixed(4) + " " + to, sub: "Dönüştür", time: nowStr() });
+        db[em] = acc; saveDB(db); msg.className = "msg ok"; msg.textContent = "Dönüştürüldü."; renderAll();
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(function (b) { b.addEventListener("click", function () { showScreen(b.dataset.target); }); });
+      const logout = function () { store.remove(CUR_KEY); showScreen("screenAuth"); };
+      document.getElementById("quickLogout").addEventListener("click", logout);
+      document.getElementById("quickLogoutSettings").addEventListener("click", logout);
+      document.getElementById("resetAllBtn").addEventListener("click", function () { store.remove(DB_KEY); store.remove(CUR_KEY); showScreen("screenAuth"); });
+
+      const active = curEmail(), initDB = loadDB();
+      if (active && Object.prototype.hasOwnProperty.call(initDB, active)) showScreen("screenWallet");
+      else { showScreen("screenAuth"); setAuthMode("register"); }
+    })();
+  </script>
+</body>
+</html>
